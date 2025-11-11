@@ -1,0 +1,14 @@
+.deploy_scripts:
+  before_script:
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $DEPLOY_HOST >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    - |
+      export DB_SECRETS=$(curl -s -H "X-Vault-Token: ${VAULT_ROOT_TOKEN}" "${VAULT_ADDR}/v1/secret/data/mydatabase")
+    - export DB_USER=$(echo $DB_SECRETS | jq -r '.data.data.user')
+    - export DB_PASSWORD=$(echo $DB_SECRETS | jq -r '.data.data.password')
+    - export DB_HOST=$(echo $DB_SECRETS | jq -r '.data.data.host')
+    - export DB_NAME=$(echo $DB_SECRETS | jq -r '.data.data.dbname')

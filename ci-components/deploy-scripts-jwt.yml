@@ -1,0 +1,14 @@
+.deploy_scripts:
+  before_script:
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $DEPLOY_HOST >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    # - echo "  "
+    - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=otus-gitlab-secrets-role jwt=$VAULT_ID_TOKEN)"
+    - export DB_USER="$(vault kv get -field=user secret/mydatabase)"
+    - export DB_PASSWORD="$(vault kv get -field=password secret/mydatabase)"
+    - export DB_HOST="$(vault kv get -field=host secret/mydatabase)"
+    - export DB_NAME="$(vault kv get -field=dbname secret/mydatabase)"
